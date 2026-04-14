@@ -1,0 +1,301 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.app{max-width:420px;margin:0 auto;padding:1rem;min-height:600px;background:var(--color-background-primary)}
+.screen{display:none}
+.screen.active{display:block}
+.nav{display:flex;justify-content:space-around;border-top:0.5px solid var(--color-border-tertiary);padding:10px 0;background:var(--color-background-primary);position:sticky;bottom:0;margin-top:1.5rem}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--color-text-secondary);background:none;border:none;cursor:pointer;padding:4px 12px}
+.nav-btn.active{color:#534AB7}
+.nav-btn svg{width:20px;height:20px}
+.section-title{font-size:18px;font-weight:500;color:var(--color-text-primary);margin-bottom:1rem}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.25rem}
+.metric-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px}
+.metric-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.metric-value{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.metric-unit{font-size:12px;color:var(--color-text-secondary);font-weight:400}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:12px}
+.log-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.log-row:last-child{border-bottom:none}
+.log-name{font-size:14px;color:var(--color-text-primary)}
+.log-meta{font-size:12px;color:var(--color-text-secondary)}
+.log-badge{font-size:11px;padding:3px 8px;border-radius:20px;background:#EEEDFE;color:#534AB7}
+.btn-primary{width:100%;padding:11px;background:#534AB7;color:#fff;border:none;border-radius:var(--border-radius-md);font-size:15px;font-weight:500;cursor:pointer;margin-top:8px}
+.btn-primary:hover{background:#3C3489}
+.btn-outline{width:100%;padding:10px;background:transparent;color:var(--color-text-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:14px;cursor:pointer;margin-top:8px}
+.input-row{margin-bottom:12px}
+.input-label{font-size:13px;color:var(--color-text-secondary);margin-bottom:5px}
+input[type=text],input[type=number],select{width:100%;padding:9px 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:14px;background:var(--color-background-primary);color:var(--color-text-primary)}
+.paywall{text-align:center;padding:2rem 1rem}
+.paywall-icon{font-size:36px;margin-bottom:1rem}
+.paywall h2{font-size:20px;font-weight:500;margin-bottom:8px;color:var(--color-text-primary)}
+.paywall p{font-size:14px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:1.5rem}
+.plan-card{border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:1rem;margin-bottom:10px;cursor:pointer;text-align:left;width:100%;background:var(--color-background-primary);position:relative}
+.plan-card.selected{border:2px solid #534AB7}
+.plan-badge{position:absolute;top:-10px;right:12px;background:#534AB7;color:#fff;font-size:11px;padding:2px 10px;border-radius:20px}
+.plan-name{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.plan-price{font-size:22px;font-weight:500;color:#534AB7;margin:4px 0}
+.plan-price span{font-size:13px;font-weight:400;color:var(--color-text-secondary)}
+.plan-features{font-size:12px;color:var(--color-text-secondary);line-height:1.7}
+.feature-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--color-text-secondary);margin-bottom:6px}
+.feature-row .check{color:#1D9E75;font-weight:500}
+.feature-row .lock{color:#AFA9EC}
+.streak-bar{display:flex;gap:5px;margin:12px 0}
+.day-dot{width:28px;height:28px;border-radius:50%;background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--color-text-secondary)}
+.day-dot.done{background:#534AB7;color:#fff}
+.day-dot.today{background:#EEEDFE;color:#534AB7;border:1.5px solid #534AB7}
+.greeting{font-size:22px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.subtitle{font-size:14px;color:var(--color-text-secondary);margin-bottom:1.25rem}
+.success-toast{display:none;background:#EAF3DE;color:#3B6D11;font-size:13px;padding:10px 14px;border-radius:var(--border-radius-md);margin-bottom:12px;border:0.5px solid #C0DD97}
+.tab-row{display:flex;gap:8px;margin-bottom:1rem}
+.tab{padding:7px 14px;border-radius:20px;font-size:13px;cursor:pointer;border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary)}
+.tab.active{background:#534AB7;color:#fff;border-color:#534AB7}
+.chart-bar-group{display:flex;align-items:flex-end;gap:6px;height:100px;margin:1rem 0}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.bar{border-radius:4px 4px 0 0;width:100%;background:#EEEDFE;transition:height 0.3s}
+.bar.filled{background:#534AB7}
+.bar-label{font-size:10px;color:var(--color-text-secondary)}
+.lock-section{position:relative}
+.lock-overlay{position:absolute;inset:0;background:rgba(255,255,255,0.85);border-radius:var(--border-radius-lg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;z-index:2;border:0.5px solid var(--color-border-tertiary)}
+.lock-overlay button{font-size:12px;padding:6px 16px;background:#534AB7;color:#fff;border:none;border-radius:20px;cursor:pointer}
+.lock-overlay span{font-size:12px;color:var(--color-text-secondary)}
+</style>
+
+<h2 class="sr-only">FitTrack MVP — health and fitness tracking app with subscription paywall</h2>
+
+<div class="app" id="app">
+
+<div class="screen active" id="screen-home">
+  <div class="greeting">Good morning 👋</div>
+  <div class="subtitle">Let's crush today's goals.</div>
+
+  <div id="toast" class="success-toast">Workout logged successfully!</div>
+
+  <div class="metric-grid">
+    <div class="metric-card">
+      <div class="metric-label">Calories today</div>
+      <div class="metric-value">1,240 <span class="metric-unit">kcal</span></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Active minutes</div>
+      <div class="metric-value">38 <span class="metric-unit">min</span></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Weight</div>
+      <div class="metric-value">74.2 <span class="metric-unit">kg</span></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Weekly streak</div>
+      <div class="metric-value">5 <span class="metric-unit">days</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px">This week's streak</div>
+    <div class="streak-bar">
+      <div class="day-dot done">M</div>
+      <div class="day-dot done">T</div>
+      <div class="day-dot done">W</div>
+      <div class="day-dot done">T</div>
+      <div class="day-dot done">F</div>
+      <div class="day-dot today">S</div>
+      <div class="day-dot">S</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:12px">Recent workouts</div>
+    <div class="log-row">
+      <div><div class="log-name">Morning run</div><div class="log-meta">5.2 km · 28 min</div></div>
+      <div class="log-badge">Cardio</div>
+    </div>
+    <div class="log-row">
+      <div><div class="log-name">Upper body</div><div class="log-meta">45 min · 12 sets</div></div>
+      <div class="log-badge">Strength</div>
+    </div>
+    <div class="log-row">
+      <div><div class="log-name">Yoga flow</div><div class="log-meta">30 min</div></div>
+      <div class="log-badge">Flexibility</div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-log">
+  <div class="section-title">Log a workout</div>
+  <div class="card">
+    <div class="input-row">
+      <div class="input-label">Workout type</div>
+      <select id="log-type"><option>Cardio</option><option>Strength</option><option>Flexibility</option><option>HIIT</option><option>Other</option></select>
+    </div>
+    <div class="input-row">
+      <div class="input-label">Duration (minutes)</div>
+      <input type="number" id="log-duration" placeholder="e.g. 45" min="1" max="300">
+    </div>
+    <div class="input-row">
+      <div class="input-label">Notes (optional)</div>
+      <input type="text" id="log-notes" placeholder="e.g. felt strong today">
+    </div>
+    <button class="btn-primary" onclick="logWorkout()">Save workout</button>
+  </div>
+
+  <div class="section-title" style="margin-top:1.25rem">Log nutrition</div>
+  <div class="card">
+    <div class="input-row">
+      <div class="input-label">Meal</div>
+      <input type="text" id="log-meal" placeholder="e.g. Grilled chicken salad">
+    </div>
+    <div class="input-row">
+      <div class="input-label">Calories (kcal)</div>
+      <input type="number" id="log-cals" placeholder="e.g. 450" min="1">
+    </div>
+    <button class="btn-primary" onclick="logMeal()">Save meal</button>
+  </div>
+</div>
+
+<div class="screen" id="screen-progress">
+  <div class="section-title">Your progress</div>
+
+  <div class="tab-row">
+    <button class="tab active" onclick="switchTab(this,'weekly')">Weekly</button>
+    <button class="tab" onclick="switchTab(this,'monthly')">Monthly</button>
+  </div>
+
+  <div class="card">
+    <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:4px">Workouts this week</div>
+    <div style="font-size:24px;font-weight:500;color:var(--color-text-primary)">5 <span style="font-size:13px;font-weight:400;color:var(--color-text-secondary)">sessions</span></div>
+    <div class="chart-bar-group" id="workout-bars">
+      <div class="bar-col"><div class="bar filled" style="height:72px"></div><div class="bar-label">M</div></div>
+      <div class="bar-col"><div class="bar filled" style="height:55px"></div><div class="bar-label">T</div></div>
+      <div class="bar-col"><div class="bar filled" style="height:90px"></div><div class="bar-label">W</div></div>
+      <div class="bar-col"><div class="bar filled" style="height:40px"></div><div class="bar-label">T</div></div>
+      <div class="bar-col"><div class="bar filled" style="height:65px"></div><div class="bar-label">F</div></div>
+      <div class="bar-col"><div class="bar today" style="height:30px;background:#AFA9EC"></div><div class="bar-label">S</div></div>
+      <div class="bar-col"><div class="bar" style="height:10px"></div><div class="bar-label">S</div></div>
+    </div>
+  </div>
+
+  <div class="lock-section">
+    <div class="card" style="filter:blur(2px);pointer-events:none;user-select:none">
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:8px">Body weight trend (kg)</div>
+      <div class="chart-bar-group">
+        <div class="bar-col"><div class="bar filled" style="height:78px"></div><div class="bar-label">Wk1</div></div>
+        <div class="bar-col"><div class="bar filled" style="height:74px"></div><div class="bar-label">Wk2</div></div>
+        <div class="bar-col"><div class="bar filled" style="height:70px"></div><div class="bar-label">Wk3</div></div>
+        <div class="bar-col"><div class="bar filled" style="height:66px"></div><div class="bar-label">Wk4</div></div>
+      </div>
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-top:4px">AI insights · Goal pacing · Body fat %</div>
+    </div>
+    <div class="lock-overlay">
+      <span>🔒 Premium feature</span>
+      <span style="font-size:12px;color:var(--color-text-secondary)">Unlock trends, AI coaching & more</span>
+      <button onclick="goTo('upgrade')">Upgrade to Pro</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-upgrade">
+  <div class="paywall">
+    <div class="paywall-icon">⚡</div>
+    <h2>Unlock your full potential</h2>
+    <p>Get AI coaching, advanced analytics, custom plans, and more — everything you need to hit your goals.</p>
+
+    <div style="text-align:left;margin-bottom:1.5rem">
+      <div class="feature-row"><span class="check">✓</span> Workout & nutrition logging (free)</div>
+      <div class="feature-row"><span class="check">✓</span> 7-day streak tracker (free)</div>
+      <div class="feature-row"><span class="lock">🔒</span> Body weight & body fat trends</div>
+      <div class="feature-row"><span class="lock">🔒</span> AI coaching & weekly insights</div>
+      <div class="feature-row"><span class="lock">🔒</span> Custom workout & meal plans</div>
+      <div class="feature-row"><span class="lock">🔒</span> Progress photo comparisons</div>
+      <div class="feature-row"><span class="lock">🔒</span> Export data (CSV / PDF)</div>
+    </div>
+
+    <button class="plan-card" id="plan-annual" onclick="selectPlan('annual')" style="margin-bottom:10px">
+      <div class="plan-badge">Best value</div>
+      <div class="plan-name">Annual</div>
+      <div class="plan-price">₹499 <span>/ month</span></div>
+      <div class="plan-features">Billed ₹5,999/year · Save 40%</div>
+    </button>
+
+    <button class="plan-card" id="plan-monthly" onclick="selectPlan('monthly')">
+      <div class="plan-name">Monthly</div>
+      <div class="plan-price">₹849 <span>/ month</span></div>
+      <div class="plan-features">Billed monthly · Cancel anytime</div>
+    </button>
+
+    <button class="btn-primary" style="margin-top:1rem" onclick="subscribe()">Start 7-day free trial</button>
+    <button class="btn-outline" onclick="goTo('home')">Maybe later</button>
+    <div style="font-size:11px;color:var(--color-text-secondary);margin-top:10px">No charge until trial ends. Cancel anytime.</div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" id="nav-home" onclick="goTo('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/></svg>
+    Home
+  </button>
+  <button class="nav-btn" id="nav-log" onclick="goTo('log')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+    Log
+  </button>
+  <button class="nav-btn" id="nav-progress" onclick="goTo('progress')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    Progress
+  </button>
+  <button class="nav-btn" id="nav-upgrade" onclick="goTo('upgrade')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    Pro
+  </button>
+</nav>
+
+</div>
+
+<script>
+function goTo(s){
+  document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('screen-'+s).classList.add('active');
+  const nb=document.getElementById('nav-'+s);
+  if(nb)nb.classList.add('active');
+  window.scrollTo(0,0);
+}
+function logWorkout(){
+  const dur=document.getElementById('log-duration').value;
+  const type=document.getElementById('log-type').value;
+  if(!dur){alert('Please enter a duration');return;}
+  document.getElementById('log-duration').value='';
+  document.getElementById('log-notes').value='';
+  goTo('home');
+  const t=document.getElementById('toast');
+  t.textContent=type+' ('+dur+' min) logged!';
+  t.style.display='block';
+  setTimeout(()=>t.style.display='none',3000);
+}
+function logMeal(){
+  const meal=document.getElementById('log-meal').value;
+  const cals=document.getElementById('log-cals').value;
+  if(!meal||!cals){alert('Please fill in both fields');return;}
+  document.getElementById('log-meal').value='';
+  document.getElementById('log-cals').value='';
+  goTo('home');
+  const t=document.getElementById('toast');
+  t.textContent='Meal logged: '+meal+' ('+cals+' kcal)';
+  t.style.display='block';
+  setTimeout(()=>t.style.display='none',3000);
+}
+let selectedPlan='annual';
+function selectPlan(p){
+  selectedPlan=p;
+  document.querySelectorAll('.plan-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('plan-'+p).classList.add('selected');
+}
+function subscribe(){
+  const prices={annual:'₹5,999/year',monthly:'₹849/month'};
+  alert('Redirecting to payment for '+selectedPlan+' plan ('+prices[selectedPlan]+').\n\nIn production, integrate Razorpay or Stripe here.');
+}
+function switchTab(el,t){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+selectPlan('annual');
+</script>
